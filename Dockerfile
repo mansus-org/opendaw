@@ -31,6 +31,12 @@ RUN npm run build
 # Vite already writes .br next to every js/mjs/json/css/html/wasm (except onnx ort-wasm).
 RUN test -f packages/app/studio/dist/index.html.br
 
+# The studio build only warns and skips when the Rust/WASM engine is missing; fail instead.
+RUN WASM="$(find packages/app/studio/dist/wasm-engine/wasm -name '*.wasm' | sort)" \
+ && test -n "$WASM" \
+ && echo "$WASM" \
+ && du -sh packages/app/studio/dist
+
 FROM caddy:2-alpine
 ENV XDG_DATA_HOME=/tmp/caddy-data \
     XDG_CONFIG_HOME=/tmp/caddy-config
