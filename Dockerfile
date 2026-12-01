@@ -5,14 +5,16 @@ ARG BINARYEN_VERSION=version_120
 
 ENV RUSTUP_HOME=/opt/rustup \
     CARGO_HOME=/opt/cargo \
+    RUSTUP_MAX_RETRIES=10 \
     PATH=/opt/cargo/bin:/opt/binaryen/bin:$PATH
 
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable \
+RUN curl --proto '=https' --tlsv1.2 -sSf --retry 5 --retry-all-errors --connect-timeout 30 --max-time 300 https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable \
  && rustup target add wasm32-unknown-unknown \
  && rustup toolchain install nightly --profile minimal --component rust-src \
- && rustup target add wasm32-unknown-unknown --toolchain nightly \
- && mkdir /opt/binaryen \
- && curl -sSfL https://github.com/WebAssembly/binaryen/releases/download/${BINARYEN_VERSION}/binaryen-${BINARYEN_VERSION}-x86_64-linux.tar.gz \
+ && rustup target add wasm32-unknown-unknown --toolchain nightly
+
+RUN mkdir /opt/binaryen \
+ && curl -sSfL --retry 5 --retry-all-errors --connect-timeout 30 --max-time 300 https://github.com/WebAssembly/binaryen/releases/download/${BINARYEN_VERSION}/binaryen-${BINARYEN_VERSION}-x86_64-linux.tar.gz \
     | tar -xz --strip-components=1 -C /opt/binaryen
 
 WORKDIR /src
