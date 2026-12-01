@@ -3,10 +3,8 @@ FROM node:24-bookworm AS build
 ARG UPSTREAM_SHA=d07b4141c0806395281e4d53fd76c2f5adcf3014
 ARG BINARYEN_VERSION=version_120
 
-ENV RUSTUP_HOME=/opt/rustup \
-    CARGO_HOME=/opt/cargo \
-    RUSTUP_MAX_RETRIES=10 \
-    PATH=/opt/cargo/bin:/opt/binaryen/bin:$PATH
+ENV RUSTUP_MAX_RETRIES=10 \
+    PATH=/root/.cargo/bin:/opt/binaryen/bin:$PATH
 
 RUN curl --proto '=https' --tlsv1.2 -sSf --retry 5 --retry-all-errors --connect-timeout 30 --max-time 300 https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable \
  && rustup target add wasm32-unknown-unknown \
