@@ -1,0 +1,11 @@
+ingress:
+  host: opendaw.mansus.org
+
+port: 8080
+
+healthCheck:
+  path: /
+
+registry:
+  pullSecret:
+    enabled: false
